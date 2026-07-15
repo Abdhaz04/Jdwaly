@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولّد برنامج التدريب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121212;
+    --card:#FAFAF7;
+    --panel:#1c1c1a;
+    --panel-line:#2c2c29;
+    --ink:#121212;
+    --compound:#E1473B;
+    --isolation:#E8A93B;
+    --cond:#4F9B6E;
+    --station:#5B8FE0;
+    --run:#B26FE0;
+    --muted:#9a9a94;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    font-family:'Tajawal',sans-serif;
+    color:var(--card);
+    min-height:100vh;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:680px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:34px;}
+  .eyebrow{
+    font-family:'Roboto Mono',monospace;
+    font-size:12px;
+    letter-spacing:.15em;
+    color:var(--isolation);
+    text-transform:uppercase;
+  }
+  h1{
+    font-size:clamp(26px,7vw,38px);
+    font-weight:900;
+    margin:8px 0 6px;
+    line-height:1.15;
+  }
+  header p{color:#b9b9b3;font-size:15px;margin:0;}
+
+  .step{
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:16px;
+    opacity:0.35;
+    pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .step.active{opacity:1;pointer-events:auto;}
+  .step.done{opacity:1;pointer-events:auto;}
+  .stepHead{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .stepNum{
+    font-family:'Roboto Mono',monospace;
+    font-size:12px;
+    width:24px;height:24px;
+    border-radius:50%;
+    border:1px solid var(--muted);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted);
+    flex-shrink:0;
+  }
+  .step.done .stepNum{background:var(--compound);border-color:var(--compound);color:#fff;}
+  .stepTitle{font-weight:700;font-size:16px;}
+  .stepSub{font-size:12.5px;color:var(--muted);margin-right:34px;margin-top:-8px;margin-bottom:14px;}
+
+  .optGrid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .optGrid.cols4{grid-template-columns:repeat(4,1fr);}
+  .optGrid.cols3{grid-template-columns:repeat(3,1fr);}
+  .opt{
+    padding:14px 10px;
+    border-radius:10px;
+    border:1px solid var(--panel-line);
+    background:#111110;
+    color:#d8d8d3;
+    font-family:'Tajawal',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    text-align:center;
+    line-height:1.4;
+  }
+  .opt small{display:block;color:var(--muted);font-size:11px;margin-top:3px;}
+  .opt.selected{
+    background:var(--compound);
+    border-color:var(--compound);
+    color:#fff;
+    font-weight:700;
+  }
+  .opt.selected small{color:#ffe1de;}
+
+  .genBtn{
+    width:100%;
+    padding:15px;
+    border-radius:10px;
+    border:none;
+    background:var(--isolation);
+    color:#121212;
+    font-family:'Tajawal',sans-serif;
+    font-weight:900;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:6px;
+    display:none;
+  }
+  .genBtn.show{display:block;}
+
+  #resultArea{display:none;margin-top:34px;}
+  .summaryBar{
+    background:var(--card);
+    color:var(--ink);
+    border-radius:10px;
+    padding:14px 18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px 22px;
+    font-family:'Roboto Mono',monospace;
+    font-size:12px;
+    margin-bottom:24px;
+  }
+  .summaryBar b{display:block;font-size:14px;font-family:'Tajawal',sans-serif;margin-top:2px;}
+
+  .dayCard{
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:14px;
+    padding:18px 20px 8px;
+    margin-bottom:16px;
+  }
+  .dayHead{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-bottom:2px solid var(--panel-line);
+    padding-bottom:10px;
+    margin-bottom:10px;
+  }
+  .dayHead h3{margin:0;font-size:17px;font-weight:700;}
+  .dayHead span{font-family:'Roboto Mono',monospace;font-size:11px;color:var(--muted);}
+
+  .exRow{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px dashed var(--panel-line);
+  }
+  .exRow:last-child{border-bottom:none;padding-bottom:16px;}
+  .exName{display:flex;align-items:center;gap:9px;font-size:14.5px;}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .dot.compound{background:var(--compound);}
+  .dot.isolation{background:var(--isolation);}
+  .dot.cond{background:var(--cond);}
+  .dot.station{background:#5B8FE0;}
+  .dot.run{background:#B26FE0;}
+  .exVals{
+    font-family:'Roboto Mono',monospace;
+    font-size:12.5px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .exVals b{color:var(--card);}
+
+  .legend{
+    display:flex;gap:16px;flex-wrap:wrap;
+    font-size:11px;color:var(--muted);
+    margin:10px 2px 24px;
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+
+  .noteBox{
+    background:#1c1c1a;
+    border:1px solid var(--panel-line);
+    border-right:4px solid var(--isolation);
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:13px;
+    color:#c7c7c1;
+    line-height:1.8;
+    margin-bottom:26px;
+  }
+  .noteBox b{color:var(--card);}
+
+  footer{text-align:center;color:#6b6b65;font-size:12px;margin-top:36px;line-height:1.7;}
+
+  @media (max-width:420px){
+    .optGrid.cols4{grid-template-columns:repeat(2,1fr);}
+    .optGrid.cols3{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">مولّد برنامج تدريبي</div>
+    <h1>ابنِ برنامجك التدريبي</h1>
+    <p>جاوب على 4 أسئلة واحصل على جدول أسبوعي كامل — البرنامج الهجين مبني على منهجية Hyrox الاحترافية</p>
+  </header>
+
+  <!-- Step 1 -->
+  <div class="step active" id="step1">
+    <div class="stepHead"><span class="stepNum">1</span><span class="stepTitle">نوع البرنامج</span></div>
+    <div class="stepSub">هجين = قوة + تكييف بدني، أو تركيز كامل على بناء العضل</div>
+    <div class="optGrid">
+      <div class="opt" data-step="type" data-value="hybrid">هجين (Hyrox Style)<small>ركض + محطات وظيفية</small></div>
+      <div class="opt" data-step="type" data-value="bodybuilding">كمال أجسام فقط<small>تضخيم وتشكيل عضلي</small></div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step" id="step2">
+    <div class="stepHead"><span class="stepNum">2</span><span class="stepTitle">أيام التدريب أسبوعياً</span></div>
+    <div class="stepSub">اختر عدد الأيام اللي فعلياً بتقدر تلتزم فيها</div>
+    <div class="optGrid cols4">
+      <div class="opt" data-step="days" data-value="3">3 أيام</div>
+      <div class="opt" data-step="days" data-value="4">4 أيام</div>
+      <div class="opt" data-step="days" data-value="5">5 أيام</div>
+      <div class="opt" data-step="days" data-value="6">6 أيام</div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step" id="step3">
+    <div class="stepHead"><span class="stepNum">3</span><span class="stepTitle">الهدف</span></div>
+    <div class="stepSub">يحدد نطاق التكرارات وفترات الراحة بين المجموعات</div>
+    <div class="optGrid cols3">
+      <div class="opt" data-step="goal" data-value="bulk">تضخيم</div>
+      <div class="opt" data-step="goal" data-value="maintain">حفاظ على الوزن</div>
+      <div class="opt" data-step="goal" data-value="cut">تنشيف</div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step" id="step4">
+    <div class="stepHead"><span class="stepNum">4</span><span class="stepTitle">مستوى الخبرة</span></div>
+    <div class="stepSub">حسب عدد سنين التدريب الجاد المتواصل</div>
+    <div class="optGrid cols3">
+      <div class="opt" data-step="exp" data-value="beginner">مبتدئ<small>أقل من سنة</small></div>
+      <div class="opt" data-step="exp" data-value="intermediate">متوسط<small>1-3 سنوات</small></div>
+      <div class="opt" data-step="exp" data-value="advanced">متقدم<small>+3 سنوات</small></div>
+    </div>
+  </div>
+
+  <button class="genBtn" id="genBtn" onclick="generateProgram()">🏋️ أنشئ برنامجي التدريبي</button>
+
+  <div id="resultArea">
+    <div class="summaryBar" id="summaryBar"></div>
+    <div class="legend" id="legendBox">
+      <span><i class="dot compound"></i>حركة مركّبة (أساسية)</span>
+      <span><i class="dot isolation"></i>حركة عزل (تشكيل)</span>
+      <span><i class="dot station"></i>محطة هايروكس وظيفية</span>
+      <span><i class="dot run"></i>ركض / تحمل هوائي</span>
+    </div>
+    <div id="daysContainer"></div>
+    <div class="noteBox" id="scienceNote"></div>
+  </div>
+
+  <footer>البرنامج مبني على مبادئ تدريب مثبتة: أولوية الحركات المركّبة، الحمل التدريجي (Progressive Overload)، وتوزيع الحجم التدريبي حسب مستوى الخبرة. ليس بديلاً عن مدرب مختص إذا عندك إصابات أو ظروف صحية.</footer>
+</div>
+
+<script>
+/* ---------- state ---------- */
+const state = { type:null, days:null, goal:null, exp:null };
+
+document.querySelectorAll('.opt').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const stepKey = btn.dataset.step;
+    document.querySelectorAll(`.opt[data-step="${stepKey}"]`).forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state[stepKey] = btn.dataset.value;
+    advance();
+  });
+});
+
+function advance(){
+  const order = ['type','days','goal','exp'];
+  const stepEls = [document.getElementById('step1'),document.getElementById('step2'),document.getElementById('step3'),document.getElementById('step4')];
+  let doneCount = order.filter(k=>state[k]).length;
+  order.forEach((k,i)=>{
+    stepEls[i].classList.remove('active','done');
+    if(state[k]) stepEls[i].classList.add('done');
+  });
+  if(doneCount < order.length){
+    stepEls[doneCount].classList.add('active');
+  }
+  document.getElementById('genBtn').classList.toggle('show', doneCount===order.length);
+}
+
+/* ---------- exercise pools ---------- */
+const pools = {
+  chest: [
+    {name:'بنش بار مسطح', type:'compound'},
+    {name:'بنش دمبل مائل', type:'compound'},
+    {name:'ديبس صدر', type:'compound'},
+    {name:'تباعد كابل (Cable Fly)', type:'isolation'},
+    {name:'ضغط صدر آلة (Machine Press)', type:'isolation'}
+  ],
+  back: [
+    {name:'عقلة (Pull-up)', type:'compound'},
+    {name:'تجديف بار (Barbell Row)', type:'compound'},
+    {name:'سحب حبل عالي (Lat Pulldown)', type:'compound'},
+    {name:'سحب أرضي كابل (Seated Row)', type:'compound'},
+    {name:'تجديف دمبل بيد واحدة', type:'isolation'},
+    {name:'رفرفة خلفية (Rear Delt Fly)', type:'isolation'}
+  ],
+  legs: [
+    {name:'سكوات بار (Back Squat)', type:'compound'},
+    {name:'دد ليفت رومانى (RDL)', type:'compound'},
+    {name:'ضغط ساق (Leg Press)', type:'compound'},
+    {name:'لنجز (Walking Lunges)', type:'compound'},
+    {name:'ليك كيرل (Leg Curl)', type:'isolation'},
+    {name:'ليك إكستنشن (Leg Extension)', type:'isolation'},
+    {name:'رفعة كعب واقف (Calf Raise)', type:'isolation'}
+  ],
+  shoulders: [
+    {name:'ضغط عسكري بار (OHP)', type:'compound'},
+    {name:'ضغط دمبل كتف (Seated DB Press)', type:'compound'},
+    {name:'رفرفة جانبية (Lateral Raise)', type:'isolation'},
+    {name:'رفرفة أمامية (Front Raise)', type:'isolation'}
+  ],
+  arms: [
+    {name:'ديبس ثلاثية (Triceps Dips)', type:'compound'},
+    {name:'باي بار (Barbell Curl)', type:'isolation'},
+    {name:'هامر كيرل (Hammer Curl)', type:'isolation'},
+    {name:'تراي كيبل (Triceps Pushdown)', type:'isolation'},
+    {name:'فرنش بريس (Skull Crusher)', type:'isolation'}
+  ],
+  core: [
+    {name:'بلانك (Plank)', type:'isolation'},
+    {name:'رفع رجل معلق (Hanging Leg Raise)', type:'isolation'},
+    {name:'كرنش كيبل (Cable Crunch)', type:'isolation'}
+  ]
+};
+
+const condPool = [
+  {name:'HIIT جري متقطع 10 دقائق'},
+  {name:'دراجة ثابتة 15 دقيقة'},
+  {name:'حبل قفز — 3 جولات × دقيقتين'},
+  {name:'دائرة كيتلبيل سوينغ + بيربيز — 4 جولات'},
+  {name:'مشي سريع مائل (Incline Walk) 20 دقيقة'}
+];
+
+/* Hyrox race stations — official 8-station format, tagged by dominant demand */
+const hyroxStations = [
+  {name:'سكي إيرغ (SkiErg) 1000م', tag:'upper'},
+  {name:'دفع الزحافة (Sled Push) 50م', tag:'lower'},
+  {name:'سحب الزحافة (Sled Pull) 50م', tag:'upper'},
+  {name:'بيربيز مع قفزة أمامية (Burpee Broad Jumps) 80م', tag:'full'},
+  {name:'تجديف (Row) 1000م', tag:'upper'},
+  {name:'مشية المزارع (Farmers Carry) 200م', tag:'grip'},
+  {name:'طعنات بكيس رملي (Sandbag Lunges) 100م', tag:'lower'},
+  {name:'رمي الكرة على الحائط (Wall Balls) 75-100 تكرار', tag:'full'}
+];
+
+function pickStations(tag, count){
+  const filtered = tag ? hyroxStations.filter(s=>s.tag===tag || s.tag==='full') : hyroxStations;
+  const shuffled = [...filtered].sort(()=>0.5-Math.random());
+  return shuffled.slice(0, Math.min(count, shuffled.length));
+}
+
+/* Running work — Hyrox is ~50% running, so running gets dedicated, specific prescriptions */
+function getIntervalRun(exp, goal){
+  const base = {beginner:{reps:4,dist:400}, intermediate:{reps:6,dist:400}, advanced:{reps:8,dist:400}}[exp];
+  let reps = base.reps + (goal==='cut'?1: goal==='bulk'?-1:0);
+  reps = Math.max(3, reps);
+  return `${reps} × ${base.dist}م بسرعة عالية (٨٥-٩٠٪ من أقصى جهد) — راحة نشطة ٩٠ ثانية بين التكرارات`;
+}
+function getZone2Run(exp, goal){
+  let mins = {beginner:25, intermediate:35, advanced:45}[exp];
+  mins += goal==='cut'?5: goal==='bulk'?-5:0;
+  return `${mins} دقيقة ركض بوتيرة هوائية هادئة (Zone 2) — نبض تقدر معه تحكي وأنت راكض`;
+}
+function getCompromisedRun(exp){
+  const dist = {beginner:400, intermediate:600, advanced:800}[exp];
+  return `ركض مجهد (Compromised Run) ${dist}م فوراً بعد آخر حركة — لمحاكاة الركض المتعب أثناء السباق`;
+}
+function getSimRounds(exp, goal){
+  let rounds = {beginner:4, intermediate:6, advanced:8}[exp];
+  rounds += goal==='cut'?1: goal==='bulk'?-1:0;
+  return Math.max(3, rounds);
+}
+
+/* ---------- split templates ---------- */
+const templates = {
+  bodybuilding: {
+    3:[
+      {title:'Push — دفع (صدر / كتف / تراي)', groups:['chest','shoulders','arms']},
+      {title:'Pull — سحب (ظهر / باي)', groups:['back','arms']},
+      {title:'Legs — أرجل + بطن', groups:['legs','core']}
+    ],
+    4:[
+      {title:'Upper A — علوي', groups:['chest','back','shoulders']},
+      {title:'Lower A — سفلي', groups:['legs','core']},
+      {title:'Upper B — علوي', groups:['shoulders','chest','back']},
+      {title:'Lower B — سفلي', groups:['legs','core']}
+    ],
+    5:[
+      {title:'Push — دفع', groups:['chest','shoulders','arms']},
+      {title:'Pull — سحب', groups:['back','arms']},
+      {title:'Legs — أرجل', groups:['legs']},
+      {title:'Upper — علوي إضافي', groups:['chest','back','shoulders']},
+      {title:'Lower + Core — سفلي وبطن', groups:['legs','core']}
+    ],
+    6:[
+      {title:'Push A', groups:['chest','shoulders','arms']},
+      {title:'Pull A', groups:['back','arms']},
+      {title:'Legs A', groups:['legs']},
+      {title:'Push B', groups:['chest','shoulders','arms']},
+      {title:'Pull B', groups:['back','arms']},
+      {title:'Legs B + Core', groups:['legs','core']}
+    ]
+  },
+  hybrid: {
+    /* Hyrox-methodology: running is ~50% of race time so it gets dedicated sessions,
+       strength sessions favor posterior chain + unilateral work + Hyrox stations,
+       and sessions finish with "compromised running" to simulate race fatigue. */
+    3:[
+      {title:'قوة سفلية + ركض مجهد', kind:'strength_lower'},
+      {title:'ركض متقطع (Speed Intervals)', kind:'interval_run'},
+      {title:'محاكاة سباق هايروكس (Simulation)', kind:'simulation'}
+    ],
+    4:[
+      {title:'قوة سفلية + ركض مجهد', kind:'strength_lower'},
+      {title:'ركض متقطع (Speed Intervals)', kind:'interval_run'},
+      {title:'قوة علوية وسحب + ركض مجهد', kind:'strength_upper'},
+      {title:'محاكاة سباق هايروكس (Simulation)', kind:'simulation'}
+    ],
+    5:[
+      {title:'قوة سفلية + ركض مجهد', kind:'strength_lower'},
+      {title:'ركض متقطع (Speed Intervals)', kind:'interval_run'},
+      {title:'قوة علوية وسحب + ركض مجهد', kind:'strength_upper'},
+      {title:'ركض تحمل هوائي (Zone 2)', kind:'zone2_run'},
+      {title:'محاكاة سباق هايروكس (Simulation)', kind:'simulation'}
+    ],
+    6:[
+      {title:'قوة سفلية + ركض مجهد', kind:'strength_lower'},
+      {title:'ركض متقطع (Speed Intervals)', kind:'interval_run'},
+      {title:'قوة علوية وسحب + ركض مجهد', kind:'strength_upper'},
+      {title:'ركض تحمل هوائي (Zone 2)', kind:'zone2_run'},
+      {title:'مهارات محطات + قبضة وبطن', kind:'skills_core'},
+      {title:'محاكاة سباق هايروكس الكاملة (Full Simulation)', kind:'simulation'}
+    ]
+  }
+};
+
+/* ---------- generation logic ---------- */
+function pickExercises(groupKey, count){
+  const pool = [...pools[groupKey]].sort((a,b)=> (a.type==='compound'?-1:1) - (b.type==='compound'?-1:1));
+  return pool.slice(0, Math.min(count, pool.length)).map(e=>({...e, group:groupKey}));
+}
+
+function buildDayExercises(groups, exp){
+  if(groups.length===0) return [];
+  const totalMap = {beginner:4, intermediate:5, advanced:6};
+  const total = totalMap[exp];
+  const perGroup = Math.max(1, Math.floor(total/groups.length));
+  const extra = total - perGroup*groups.length;
+  let list=[];
+  groups.forEach((g,i)=>{
+    const c = perGroup + (i<extra?1:0);
+    list.push(...pickExercises(g,c));
+  });
+  return list;
+}
+
+function getScheme(exType, goal, exp){
+  let sets = exp==='beginner'?3: exp==='intermediate'?4:5;
+  let restNum = exp==='beginner'?90: exp==='intermediate'?75:60;
+  let reps;
+  if(exType==='compound'){
+    reps = goal==='bulk'?'6-10': goal==='maintain'?'8-12':'10-15';
+  } else {
+    sets = Math.max(2, sets-1);
+    reps = goal==='bulk'?'10-12': goal==='maintain'?'12-15':'15-20';
+  }
+  if(goal==='cut') restNum = Math.max(30, restNum-15);
+  return {sets, reps, rest: restNum+' ث'};
+}
+
+function condFinisher(){
+  const shuffled = [...condPool].sort(()=>0.5-Math.random());
+  return shuffled.slice(0,1);
+}
+
+function condFullDay(){
+  const shuffled = [...condPool].sort(()=>0.5-Math.random());
+  return shuffled.slice(0,4);
+}
+
+function rowHTML(dotClass, name, valsHtml){
+  return `<div class="exRow"><div class="exName"><span class="dot ${dotClass}"></span>${name}</div><div class="exVals">${valsHtml}</div></div>`;
+}
+
+function renderHyroxDay(day, exp, goal){
+  let html = '';
+  const kind = day.kind;
+
+  if(kind === 'strength_lower'){
+    pickExercises('legs', exp==='advanced'?3:2).forEach(ex=>{
+      const s = getScheme(ex.type, goal, exp);
+      html += rowHTML(ex.type, ex.name, `<b>${s.sets}×${s.reps}</b> — راحة ${s.rest}`);
+    });
+    const station = pickStations('lower', 1)[0];
+    html += rowHTML('station', station.name, '3 جولات بأقصى جهد ممكن');
+    html += rowHTML('run', 'ركض مجهد (Compromised Run)', getCompromisedRun(exp).split('— ')[1]);
+
+  } else if(kind === 'strength_upper'){
+    pickExercises('back', 2).forEach(ex=>{
+      const s = getScheme(ex.type, goal, exp);
+      html += rowHTML(ex.type, ex.name, `<b>${s.sets}×${s.reps}</b> — راحة ${s.rest}`);
+    });
+    pickStations('upper',1).concat(pickStations('grip',1)).forEach(st=>
+      html += rowHTML('station', st.name, '3 جولات بأقصى جهد ممكن')
+    );
+    html += rowHTML('run', 'ركض مجهد (Compromised Run)', getCompromisedRun(exp).split('— ')[1]);
+
+  } else if(kind === 'interval_run'){
+    html += rowHTML('run', 'تكرارات ركض سريع (Speed Intervals)', getIntervalRun(exp,goal));
+    pickExercises('core', 2).forEach(ex=>{
+      const s = getScheme(ex.type, goal, exp);
+      html += rowHTML(ex.type, ex.name, `<b>${s.sets}×${s.reps}</b> — راحة ${s.rest}`);
+    });
+
+  } else if(kind === 'zone2_run'){
+    html += rowHTML('run', 'ركض تحمل هوائي (Zone 2)', getZone2Run(exp,goal));
+    html += rowHTML('cond', 'تمديد وإطالة عضلية', '10 دقائق تعافي نشط');
+
+  } else if(kind === 'skills_core'){
+    pickStations(null, 2).forEach(st=>
+      html += rowHTML('station', st.name, 'تدريب تقنية — 3 جولات متوسطة الشدة')
+    );
+    pickExercises('core', 2).forEach(ex=>{
+      const s = getScheme(ex.type, goal, exp);
+      html += rowHTML(ex.type, ex.name, `<b>${s.sets}×${s.reps}</b> — راحة ${s.rest}`);
+    });
+
+  } else if(kind === 'simulation'){
+    const rounds = getSimRounds(exp,goal);
+    const stations = pickStations(null, exp==='advanced'?6:4);
+    html += rowHTML('run', `ركض 400م × ${rounds}`, 'بين كل محطة والتالية بأقل راحة ممكنة');
+    stations.forEach(st=> html += rowHTML('station', st.name, `${rounds} جولات`));
+  }
+  return html;
+}
+
+const goalLabel = {bulk:'تضخيم', maintain:'حفاظ على الوزن', cut:'تنشيف'};
+const expLabel = {beginner:'مبتدئ', intermediate:'متوسط', advanced:'متقدم'};
+const typeLabel = {hybrid:'هجين (قوة + تكييف)', bodybuilding:'كمال أجسام'};
+
+function generateProgram(){
+  const {type, days, goal, exp} = state;
+  const dayTemplates = templates[type][days];
+
+  document.getElementById('summaryBar').innerHTML = `
+    <div><span style="color:#5a5a54">النوع</span><b>${typeLabel[type]}</b></div>
+    <div><span style="color:#5a5a54">الأيام</span><b>${days} أيام/أسبوع</b></div>
+    <div><span style="color:#5a5a54">الهدف</span><b>${goalLabel[goal]}</b></div>
+    <div><span style="color:#5a5a54">المستوى</span><b>${expLabel[exp]}</b></div>
+  `;
+
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+
+  dayTemplates.forEach((day, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'dayCard';
+
+    let rowsHtml = '';
+
+    if(type==='hybrid'){
+      rowsHtml = renderHyroxDay(day, exp, goal);
+    } else if(day.conditioningDay){
+      const condEx = condFullDay();
+      condEx.forEach(c=>{
+        rowsHtml += `<div class="exRow">
+          <div class="exName"><span class="dot cond"></span>${c.name}</div>
+          <div class="exVals">تكييف</div>
+        </div>`;
+      });
+      if(day.groups && day.groups.length){
+        const extra = buildDayExercises(day.groups, exp);
+        extra.forEach(ex=>{
+          const s = getScheme(ex.type, goal, exp);
+          rowsHtml += `<div class="exRow">
+            <div class="exName"><span class="dot ${ex.type}"></span>${ex.name}</div>
+            <div class="exVals"><b>${s.sets}×${s.reps}</b> — راحة ${s.rest}</div>
+          </div>`;
+        });
+      }
+    } else {
+      const exList = buildDayExercises(day.groups, exp);
+      exList.forEach(ex=>{
+        const s = getScheme(ex.type, goal, exp);
+        rowsHtml += `<div class="exRow">
+          <div class="exName"><span class="dot ${ex.type}"></span>${ex.name}</div>
+          <div class="exVals"><b>${s.sets}×${s.reps}</b> — راحة ${s.rest}</div>
+        </div>`;
+      });
+      if(day.finisher){
+        condFinisher().forEach(c=>{
+          rowsHtml += `<div class="exRow">
+            <div class="exName"><span class="dot cond"></span>${c.name} <span style="color:#9a9a94;font-size:11px">(ختام)</span></div>
+            <div class="exVals">تكييف</div>
+          </div>`;
+        });
+      }
+    }
+
+    card.innerHTML = `
+      <div class="dayHead">
+        <h3>اليوم ${idx+1} — ${day.title}</h3>
+        <span>${goalLabel[goal]} · ${expLabel[exp]}</span>
+      </div>
+      ${rowsHtml}
+    `;
+    container.appendChild(card);
+  });
+
+  const notes = {
+    beginner:'كمبتدئ، ركّز على إتقان تقنية الحركات المركّبة قبل زيادة الأوزان — الحجم التدريبي المنخفض كافي لتحفيز التكيف بهذه المرحلة.',
+    intermediate:'خلّك ثابت على مبدأ الحمل التدريجي: زيد وزن أو تكرار كل أسبوعين تقريباً على نفس الحركة.',
+    advanced:'ممكن تضيف تقنيات كثافة زي Drop Sets أو Supersets على آخر حركة بكل يوم لتفعيل حجم تدريبي أعلى.'
+  };
+  const hyroxNote = type==='hybrid'
+    ? ' الركض يشكل تقريباً نصف زمن سباق هايروكس، فلا تهمل جلسات الركض حتى لو كنت قوي بالمحطات. معظم حركات السباق أحادية الرجل (ركض، طعنات، دفع الزحافة)، فالتدريب أحادي الجانب مهم لتقليل خطر الإصابة وتحسين الأداء. تدريب "الركض المجهد" بعد التمرين مباشرة يحاكي التعب الحقيقي وقت السباق.'
+    : '';
+  document.getElementById('scienceNote').innerHTML =
+    `<b>ملاحظة تدريبية:</b> ${notes[exp]} خذ يوم أو يومين راحة كاملة أسبوعياً للتعافي، ونام 7-8 ساعات — عامل التعافي بنفس أهمية التمرين نفسه.${hyroxNote}`;
+
+  const resultArea = document.getElementById('resultArea');
+  resultArea.style.display = 'block';
+  resultArea.scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+
+</body>
+</html>
